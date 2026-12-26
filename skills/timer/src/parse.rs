@@ -52,6 +52,16 @@ const NAME_STOPWORDS: &[&str] = &[
     "il", "lo", "la", "i", "gli", "le", "l", "un", "uno", "una", "mio", "mia",
     "miei", "mie", "tuo", "tua", "altro", "nuovo", "di", "da", "tra", "fra",
     "in", "più", "piu", "adesso", "subito", "favore", "grazie",
+    // German
+    "ein", "eine", "einen", "einem", "einer", "der", "die", "das", "den", "dem",
+    "des", "mein", "meine", "meinen", "meinem", "meiner", "dein", "deine", "deinen",
+    "noch", "anderer", "anderen", "weiteren", "neuen", "neuer", "für", "auf", "von",
+    "vom", "um", "mit", "an", "bitte", "mir", "mal", "jetzt", "sofort", "danke",
+    "läuft", "laufen", "ist", "sind", "übrig", "zeit", "restzeit", "verbleibende",
+    "lang", "lange", "viel", "wie", "wieviel", "viele", "welche", "welcher",
+    "welches", "habe", "ich", "du", "kannst", "könntest", "würdest", "stellen",
+    "starten", "setzen", "erstellen", "löschen", "stoppen", "beenden", "abbrechen",
+    "entfernen", "anzeigen", "zeigen",
 ];
 
 /// Italian prepositions that introduce a timer's name: "per la pasta",
@@ -61,8 +71,12 @@ const IT_NAME_MARKERS: &[&str] = &[
     "ai", "agli", "alle",
 ];
 
-/// The parser reads English and Italian together, like the alarm and
-/// reminder parsers: the two vocabularies don't collide, so nothing needs
+/// German prepositions and possessives that introduce a timer's name:
+/// "für tee", "mein nudel timer".
+const DE_NAME_MARKERS: &[&str] = &["für", "mein", "meinen", "meinem", "meiner"];
+
+/// The parser reads English, Italian, and German together, like the alarm
+/// and reminder parsers: the vocabularies don't collide, so nothing needs
 /// the locale. The Italian verbs are kept apart only because
 /// [`extract_name`] uses them to recognise an Italian phrase.
 const EN_CREATE_VERBS: &[&str] = &["set", "start", "create", "add", "make"];
@@ -70,10 +84,19 @@ const IT_CREATE_VERBS: &[&str] = &[
     "imposta", "avvia", "metti", "mettimi", "crea", "fai", "fammi", "dammi",
     "avvisami", "suona", "parti", "aggiungi",
 ];
+const DE_CREATE_VERBS: &[&str] = &[
+    "stell", "stelle", "stellen", "start", "starte", "starten", "setz", "setze",
+    "setzen", "erstell", "erstelle", "erstellen", "mach", "mache",
+];
 const EN_CANCEL_VERBS: &[&str] = &["cancel", "stop", "remove", "delete", "clear", "kill"];
 const IT_CANCEL_VERBS: &[&str] = &[
     "annulla", "cancella", "elimina", "rimuovi", "togli", "ferma", "spegni",
     "disattiva",
+];
+const DE_CANCEL_VERBS: &[&str] = &[
+    "lösch", "lösche", "löschen", "stopp", "stoppe", "stoppen", "beend", "beende",
+    "beenden", "abbrechen", "brich", "entfern", "entferne", "entfernen",
+    "stornier", "storniere", "ausmachen", "schalt", "schalte",
 ];
 
 /// The internal command a timer's Cancel button sends, with the timer's id.
@@ -112,7 +135,10 @@ fn adopt(rest: &str) -> Intent {
 /// Words that unambiguously signal "cancel every timer" when combined with
 /// a cancel verb. `all`, `every`, `all of` → cancel_all.
 fn is_cancel_all_qualifier(tok: &str) -> bool {
-    matches!(tok, "all" | "every" | "everything" | "tutti" | "tutto")
+    matches!(
+        tok,
+        "all" | "every" | "everything" | "tutti" | "tutto" | "alle" | "alles" | "jeden" | "sämtliche"
+    )
 }
 
 pub fn classify(input: &str) -> Intent {
@@ -122,7 +148,7 @@ pub fn classify(input: &str) -> Intent {
             return adopt(rest);
         }
     }
-    let input = expand_italian_idioms(input.trim());
+    let input = expand_idioms(input.trim());
     let input = input.as_str();
 
     // Easier to reason about with pre-split tokens. We still keep the raw
@@ -173,12 +199,13 @@ pub fn classify(input: &str) -> Intent {
     Intent::Unintelligible
 }
 
-/// Rewrite the Italian duration idioms, and the "conto alla rovescia"
-/// synonym for a timer, into shapes the rest of the parser already reads.
-/// The engine has split the elisions by now, so "un quarto d'ora" arrives
-/// as "un quarto d ora".
-fn expand_italian_idioms(input: &str) -> String {
+/// Rewrite Italian and German duration idioms, and synonyms for a timer
+/// ("conto alla rovescia", "countdown", "eieruhr"), into shapes the rest of
+/// the parser already reads. The engine has split the elisions by now, so
+/// "un quarto d'ora" arrives as "un quarto d ora".
+fn expand_idioms(input: &str) -> String {
     const IDIOMS: &[(&str, &str)] = &[
+        // Italian
         (" conto alla rovescia ", " timer "),
         (" tre quarti d ora ", " 45 minuti "),
         (" un quarto d ora ", " 15 minuti "),
@@ -188,6 +215,18 @@ fn expand_italian_idioms(input: &str) -> String {
         (" mezza ora ", " 30 minuti "),
         (" ora e mezza ", " ora e 30 minuti "),
         (" ore e mezza ", " ore e 30 minuti "),
+        // German
+        (" countdown ", " timer "),
+        (" eieruhr ", " timer "),
+        (" dreiviertelstunde ", " 45 minuten "),
+        (" dreiviertel stunde ", " 45 minuten "),
+        (" drei viertel stunde ", " 45 minuten "),
+        (" viertelstunde ", " 15 minuten "),
+        (" viertel stunde ", " 15 minuten "),
+        (" halbe stunde ", " 30 minuten "),
+        (" halben stunde ", " 30 minuten "),
+        (" anderthalb stunden ", " 1 stunde und 30 minuten "),
+        (" eineinhalb stunden ", " 1 stunde und 30 minuten "),
     ];
     let mut padded = format!(" {input} ");
     for (from, to) in IDIOMS {
@@ -198,7 +237,8 @@ fn expand_italian_idioms(input: &str) -> String {
 
 fn has_list_phrasing(tokens: &[&str]) -> bool {
     // "what timers do i have", "list my timers", "show my timers",
-    // "quali timer ho", "elenca i miei timer", "mostrami i timer attivi"
+    // "quali timer ho", "elenca i miei timer", "mostrami i timer attivi",
+    // "welche timer laufen", "zeig meine timer"
     let lower = tokens.join(" ");
     lower.contains("what timers")
         || lower.contains("list")
@@ -209,12 +249,27 @@ fn has_list_phrasing(tokens: &[&str]) -> bool {
         || lower.contains("quali timer")
         || lower.contains("che timer")
         || lower.contains("quanti timer")
+        || lower.contains("welche timer")
+        || lower.contains("meine timer")
+        || lower.contains("timer anzeigen")
+        || lower.contains("zeig meine timer")
+        || lower.contains("zeige meine timer")
+        || lower.contains("zeig alle timer")
+        || lower.contains("zeige alle timer")
+        || lower.contains("timer auflisten")
+        || lower.contains("liste meine timer")
+        || lower.contains("laufende timer")
+        || lower.contains("aktive timer")
+        || lower.contains("was für timer")
+        || lower.contains("wie viele timer")
+        || lower.contains("wieviele timer")
 }
 
 fn find_cancel_verb(tokens: &[&str]) -> Option<usize> {
     tokens.iter().enumerate().position(|(i, t)| {
         EN_CANCEL_VERBS.contains(t)
             || IT_CANCEL_VERBS.contains(t)
+            || DE_CANCEL_VERBS.contains(t)
             // "non mi serve più il timer della pasta"
             || (*t == "serve" && i >= 2 && tokens[i - 2] == "non" && tokens[i - 1] == "mi")
     })
@@ -228,6 +283,16 @@ fn has_query_phrasing(tokens: &[&str]) -> bool {
         || lower.contains("time remaining")
         || lower.contains("how many")
         || lower.contains("ancora molto")
+        || lower.contains("wie lange")
+        || lower.contains("wie lang")
+        || lower.contains("wie viel zeit")
+        || lower.contains("wieviel zeit")
+        || lower.contains("wie viele minuten")
+        || lower.contains("wie viele sekunden")
+        || lower.contains("restzeit")
+        || lower.contains("verbleibende zeit")
+        || lower.contains("noch übrig")
+        || (lower.contains("läuft") && lower.contains("noch"))
         || tokens.iter().any(|t| {
             matches!(
                 *t,
@@ -237,25 +302,33 @@ fn has_query_phrasing(tokens: &[&str]) -> bool {
 }
 
 fn has_create_verb(tokens: &[&str]) -> bool {
-    tokens
-        .iter()
-        .any(|t| EN_CREATE_VERBS.contains(t) || IT_CREATE_VERBS.contains(t))
+    tokens.iter().any(|t| {
+        EN_CREATE_VERBS.contains(t) || IT_CREATE_VERBS.contains(t) || DE_CREATE_VERBS.contains(t)
+    })
 }
 
 fn is_verb(tok: &str) -> bool {
-    [EN_CREATE_VERBS, IT_CREATE_VERBS, EN_CANCEL_VERBS, IT_CANCEL_VERBS]
-        .iter()
-        .any(|verbs| verbs.contains(&tok))
+    [
+        EN_CREATE_VERBS,
+        IT_CREATE_VERBS,
+        DE_CREATE_VERBS,
+        EN_CANCEL_VERBS,
+        IT_CANCEL_VERBS,
+        DE_CANCEL_VERBS,
+    ]
+    .iter()
+    .any(|verbs| verbs.contains(&tok))
 }
 
 /// Could this token be a timer's name? Rules out the words that sit around
-/// one: articles, numbers, units, verbs and the Italian name prepositions.
+/// one: articles, numbers, units, verbs and the Italian/German name prepositions.
 fn is_name(tok: &str) -> bool {
     !is_stopword(tok)
         && !looks_like_number(tok)
         && !looks_like_unit(tok)
         && !is_verb(tok)
         && !IT_NAME_MARKERS.contains(&tok)
+        && !DE_NAME_MARKERS.contains(&tok)
 }
 
 /// Pull a timer name out of a token slice. Strategy: find the word "timer"
@@ -280,7 +353,10 @@ pub fn extract_name(tokens: &[&str]) -> Option<String> {
     // absent, and "imposta un timer per la pasta".
     let mut after_marker = false;
     for tok in tokens {
-        if matches!(*tok, "on" | "my") || IT_NAME_MARKERS.contains(tok) {
+        if matches!(*tok, "on" | "my")
+            || IT_NAME_MARKERS.contains(tok)
+            || DE_NAME_MARKERS.contains(tok)
+        {
             after_marker = true;
             continue;
         }
@@ -324,14 +400,56 @@ fn looks_like_number(tok: &str) -> bool {
     number(tok).is_some()
 }
 
-/// A count from a digit token ("5") or an Italian number word ("cinque").
-/// English number words never reach us: the engine turns them into digits,
-/// but it leaves Italian ones alone.
+/// A count from a digit token ("5"), an Italian number word ("cinque"),
+/// or a German number word ("fünf"). English number words never reach us:
+/// the engine turns them into digits, but it leaves Italian/German ones alone.
 fn number(tok: &str) -> Option<u64> {
     if !tok.is_empty() && tok.chars().all(|c| c.is_ascii_digit()) {
         return tok.parse().ok();
     }
-    it_num(tok)
+    it_num(tok).or_else(|| de_num(tok))
+}
+
+/// German cardinal 0–99. Handles `ein`/`eine`/`einen`/`eins`, `zwei`/`zwo`,
+/// `dreißig`/`dreissig`, and compound `<unit>und<tens>` forms like
+/// "einundzwanzig" and "fünfundvierzig".
+fn de_num(tok: &str) -> Option<u64> {
+    const UNITS: [&str; 20] = [
+        "null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht",
+        "neun", "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn",
+        "sechzehn", "siebzehn", "achtzehn", "neunzehn",
+    ];
+    const TENS: [&str; 8] = [
+        "zwanzig", "dreissig", "vierzig", "fünfzig", "sechzig", "siebzig",
+        "achtzig", "neunzig",
+    ];
+    let tok = tok.replace('ß', "ss");
+    match tok.as_str() {
+        "ein" | "eine" | "einen" | "einem" | "einer" => return Some(1),
+        "zwo" => return Some(2),
+        _ => {}
+    }
+    if let Some(n) = UNITS.iter().position(|w| *w == tok) {
+        return Some(n as u64);
+    }
+    for (i, tens) in TENS.iter().enumerate() {
+        let value = 20 + 10 * i as u64;
+        if tok == *tens {
+            return Some(value);
+        }
+        if let Some(prefix) = tok.strip_suffix(tens).and_then(|s| s.strip_suffix("und")) {
+            let unit = match prefix {
+                "ein" => 1,
+                "zwo" => 2,
+                other => match UNITS[1..10].iter().position(|w| *w == other) {
+                    Some(n) => n as u64 + 1,
+                    None => continue,
+                },
+            };
+            return Some(value + unit);
+        }
+    }
+    None
 }
 
 /// Italian cardinal 0–99. The tens drop their final vowel before uno and
@@ -394,6 +512,13 @@ fn looks_like_unit(tok: &str) -> bool {
             | "minuti"
             | "secondo"
             | "secondi"
+            | "stunde"
+            | "stunden"
+            | "std"
+            | "minuten"
+            | "sekunde"
+            | "sekunden"
+            | "sek"
     )
 }
 
@@ -465,6 +590,31 @@ fn split_segments(input: &str) -> Vec<String> {
                 continue;
             }
         }
+        // German: "... und noch einen auf 15 minuten", "... und einen weiteren auf 15 minuten",
+        // "... und einen timer auf 15 minuten", "... und für 15 minuten".
+        // "1 stunde und 30 minuten" stays one segment.
+        if tokens[i] == "und" && i + 1 < tokens.len() {
+            let skip = match &tokens[i + 1..] {
+                ["noch", "einen", ..] | ["noch", "ein", ..] | ["noch", "eine", ..] => 3,
+                ["einen", "weiteren", ..] | ["einen", "anderen", ..] => 3,
+                ["einen", "timer", ..] | ["ein", "timer", ..] => 1,
+                [next, ..]
+                    if matches!(*next, "für" | "auf") || DE_CREATE_VERBS.contains(next) =>
+                {
+                    1
+                }
+                _ => 0,
+            };
+            if skip > 0 {
+                let segment = tokens[current_start..i].join(" ");
+                if !segment.is_empty() {
+                    segments.push(segment);
+                }
+                current_start = i + skip;
+                i = current_start;
+                continue;
+            }
+        }
         i += 1;
     }
 
@@ -485,9 +635,11 @@ fn parse_single_segment(input: &str) -> Option<(Option<String>, u64)> {
     let mut consumed: Vec<bool> = vec![false; tokens.len()];
     let mut i = 0;
     while i + 1 < tokens.len() {
-        // Italian "un"/"una" is a count only in front of a unit ("un
-        // minuto"), and "un secondo timer" is a second timer, not one second.
-        let n = number(tokens[i]).or(matches!(tokens[i], "un" | "una").then_some(1));
+        // Italian "un"/"una" and German "ein"/"eine"/"einen"/"einer" count as 1
+        // only in front of a unit ("un minuto", "eine minute"), and
+        // "un secondo timer" is a second timer, not one second.
+        let n = number(tokens[i])
+            .or(matches!(tokens[i], "un" | "una" | "ein" | "eine" | "einen" | "einer").then_some(1));
         let ordinal = tokens[i + 1] == "secondo" && tokens.get(i + 2) == Some(&"timer");
         if let (Some(n), false) = (n, ordinal) {
             if let Some(ms) = unit_to_ms(tokens[i + 1], n) {
@@ -516,9 +668,12 @@ fn parse_single_segment(input: &str) -> Option<(Option<String>, u64)> {
 
 fn unit_to_ms(unit: &str, n: u64) -> Option<u64> {
     let per = match unit {
-        "hour" | "hours" | "hr" | "hrs" | "h" | "ora" | "ore" => 3_600_000,
-        "minute" | "minutes" | "min" | "mins" | "m" | "minuto" | "minuti" => 60_000,
-        "second" | "seconds" | "sec" | "secs" | "s" | "secondo" | "secondi" => 1_000,
+        "hour" | "hours" | "hr" | "hrs" | "h" | "ora" | "ore" | "stunde" | "stunden" | "std" => {
+            3_600_000
+        }
+        "minute" | "minutes" | "min" | "mins" | "m" | "minuto" | "minuti" | "minuten" => 60_000,
+        "second" | "seconds" | "sec" | "secs" | "s" | "secondo" | "secondi" | "sekunde"
+        | "sekunden" | "sek" => 1_000,
         _ => return None,
     };
     Some(n.saturating_mul(per))
@@ -806,5 +961,102 @@ mod tests {
         assert_eq!(classify("elenca i miei timer"), Intent::List);
         assert_eq!(classify("mostrami i timer attivi"), Intent::List);
         assert_eq!(classify("quanti timer ho attivi"), Intent::List);
+    }
+
+    // --- German ---
+
+    #[test]
+    fn de_create_basic() {
+        assert_eq!(create("stelle einen timer auf 5 minuten"), vec![(None, 300_000)]);
+        assert_eq!(create("stell einen timer für 10 minuten"), vec![(None, 600_000)]);
+        assert_eq!(create("starte einen timer für 30 sekunden"), vec![(None, 30_000)]);
+        assert_eq!(
+            create("kannst du einen timer auf 5 minuten stellen"),
+            vec![(None, 300_000)]
+        );
+        assert_eq!(create("timer für 5 minuten"), vec![(None, 300_000)]);
+    }
+
+    #[test]
+    fn de_named_timers() {
+        assert_eq!(
+            create("stell einen nudel timer auf 8 minuten"),
+            vec![(Some(String::from("nudel")), 480_000)]
+        );
+        assert_eq!(
+            create("stell einen timer für tee auf 4 minuten"),
+            vec![(Some(String::from("tee")), 240_000)]
+        );
+        assert_eq!(
+            create("stell einen 4 minuten nudel timer"),
+            vec![(Some(String::from("nudel")), 240_000)]
+        );
+    }
+
+    #[test]
+    fn de_compound_idioms_and_number_words() {
+        assert_eq!(
+            create("stell einen timer auf 1 stunde und 30 minuten"),
+            vec![(None, 5_400_000)]
+        );
+        assert_eq!(
+            create("stell einen timer auf eine halbe stunde"),
+            vec![(None, 1_800_000)]
+        );
+        assert_eq!(
+            create("stell einen timer auf eine viertelstunde"),
+            vec![(None, 900_000)]
+        );
+        assert_eq!(
+            create("stell einen timer auf fünf minuten"),
+            vec![(None, 300_000)]
+        );
+        assert_eq!(
+            create("stell einen timer auf einundzwanzig minuten"),
+            vec![(None, 1_260_000)]
+        );
+        assert_eq!(
+            create("countdown auf 5 minuten"),
+            vec![(None, 300_000)]
+        );
+    }
+
+    #[test]
+    fn de_multi_create() {
+        assert_eq!(
+            create("stell einen timer auf 5 minuten und noch einen auf 15 minuten"),
+            vec![(None, 300_000), (None, 900_000)]
+        );
+    }
+
+    #[test]
+    fn de_query() {
+        assert_eq!(
+            classify("wie lange läuft mein nudel timer noch"),
+            Intent::Query(Some(String::from("nudel")))
+        );
+        assert_eq!(
+            classify("wie viel zeit ist noch auf dem nudel timer"),
+            Intent::Query(Some(String::from("nudel")))
+        );
+        assert_eq!(classify("wie lange läuft mein timer noch"), Intent::Query(None));
+    }
+
+    #[test]
+    fn de_list() {
+        assert_eq!(classify("welche timer laufen"), Intent::List);
+        assert_eq!(classify("welche timer habe ich"), Intent::List);
+        assert_eq!(classify("zeig meine timer"), Intent::List);
+    }
+
+    #[test]
+    fn de_cancel() {
+        assert_eq!(classify("stopp den timer"), Intent::Cancel(None));
+        assert_eq!(
+            classify("lösch meinen nudel timer"),
+            Intent::Cancel(Some(String::from("nudel")))
+        );
+        assert_eq!(classify("lösch alle timer"), Intent::CancelAll);
+        assert_eq!(classify("stopp alle timer"), Intent::CancelAll);
     }
 }
