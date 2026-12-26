@@ -5,14 +5,14 @@ license: MIT
 metadata:
   ari:
     id: dev.heyari.navigation
-    version: "0.2.1"
+    version: "0.2.2"
     display_name: "Navigation"
     starter: "take me home"
     author: Ari core team
     homepage: https://github.com/ari-digital-assistant/ari-skills
     engine: ">=0.3"
     capabilities: [navigation]
-    languages: [en, it]
+    languages: [en, it, de]
     specificity: high
     matching:
       patterns:

@@ -5,14 +5,14 @@ license: MIT
 metadata:
   ari:
     id: dev.heyari.counter
-    version: "0.1.2"
+    version: "0.1.3"
     display_name: "Contatore"
     starter: "conta"
     author: Ari core team
     homepage: https://github.com/ari-digital-assistant/ari-skills
     engine: ">=0.1"
     capabilities: [storage_kv]
-    languages: [en, it]
+    languages: [en, it, de]
     specificity: high
     matching:
       # Ancorati, non una keyword `conta` nuda: come keyword rivendicava

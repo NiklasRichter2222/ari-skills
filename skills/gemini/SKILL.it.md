@@ -6,13 +6,13 @@ description: >
 metadata:
   ari:
     id: dev.heyari.assistant.gemini
-    version: "0.6.1"
+    version: "0.6.2"
     display_name: "Gemini"
     type: assistant
     author: Ari Project
     homepage: https://github.com/ari-digital-assistant/ari
     engine: ">=0.1"
-    languages: [en, it]
+    languages: [en, it, de]
     examples:
       - text: "ask gemini why the sky is blue"
       - text: "ask gemini what the capital of France is"

@@ -8,7 +8,7 @@ description: >
 metadata:
   ari:
     id: dev.heyari.assistant.chatgpt
-    version: "0.6.1"
+    version: "0.6.2"
     display_name: "ChatGPT"
     type: assistant
     author: Ari Project
@@ -19,7 +19,7 @@ metadata:
     # "Please reply in <Language>." hint to the system prompt for any
     # non-English locale we don't ship a translated `system_prompt` for,
     # so adding a language here costs nothing on the skill side.
-    languages: [en, it]
+    languages: [en, it, de]
     examples:
       - text: "ask chatgpt why the sky is blue"
       - text: "ask chat gpt what the capital of France is"

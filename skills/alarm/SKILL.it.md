@@ -5,14 +5,14 @@ license: MIT
 metadata:
   ari:
     id: dev.heyari.alarm
-    version: "0.1.4"
+    version: "0.1.5"
     display_name: "Sveglie"
     starter: "quali sveglie ho"
     author: Ari core team
     homepage: https://github.com/ari-digital-assistant/ari-skills
     engine: ">=0.3"
     capabilities: [alarm]
-    languages: [en, it]
+    languages: [en, it, de]
     specificity: high
     matching:
       patterns:

@@ -9,14 +9,14 @@ license: MIT
 metadata:
   ari:
     id: dev.heyari.homeassistant
-    version: "0.3.8"
+    version: "0.3.9"
     display_name: "Home Assistant"
     starter: "è tutto spento in casa"
     author: Ari core team
     homepage: https://github.com/ari-digital-assistant/ari-skills
     engine: ">=0.4"
     capabilities: [http, authorize, storage_kv]
-    languages: [en, it]
+    languages: [en, it, de]
     specificity: medium
     matching:
       # Pattern confrontati con l'input POST-NORMALIZZATO: minuscolo, con

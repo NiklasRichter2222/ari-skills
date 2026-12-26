@@ -1,0 +1,20 @@
+{
+  "ask.body": "Was möchtest du schreiben?",
+  "ask.which": "Ich habe mehrere Kontakte für {recipient} gefunden: {names}. Wen meinst du?",
+  "send.confirm": "Deine Nachricht an {recipient} lautet: {body}. Soll ich sie senden?",
+  "send.done": "Deine Nachricht an {recipient} wurde gesendet.",
+  "send.cancelled": "Okay, ich sende sie nicht.",
+  "reply.confirm": "Deine Antwort an {recipient} lautet: {body}. Soll ich sie senden?",
+  "reply.confirm_unnamed": "Deine Antwort lautet: {body}. Soll ich sie senden?",
+  "confirm.yes_words": "ja, jo, klar, gerne, gern, ok, okay, senden, schicken",
+  "error.not_understood": "Ich habe nicht verstanden, für wen die Nachricht ist.",
+  "error.no_body": "Ich habe nicht verstanden, was du schreiben wolltest.",
+  "error.no_contact": "Ich konnte {recipient} nicht in deinen Kontakten finden.",
+  "error.no_channel": "{recipient} ist nicht bei {service}.",
+  "error.no_live_thread": "Es ist gerade keine Unterhaltung offen, auf die ich antworten könnte.",
+  "error.not_configured": "Du musst {service} zuerst in Aris Einstellungen einrichten.",
+  "error.ambiguous": "Ich habe mehrere Kontakte für {recipient} gefunden: {names}. Nenn bitte den vollen Namen.",
+  "error.encrypted": "Der Chat mit {recipient} ist verschlüsselt, deshalb kann ich dort nicht schreiben.",
+  "error.offline": "Ich konnte den Server nicht erreichen. Prüf deine Verbindung.",
+  "error.send_failed": "Beim Senden über {service} ist etwas schiefgelaufen."
+}

@@ -5,14 +5,14 @@ license: MIT
 metadata:
   ari:
     id: dev.heyari.weather
-    version: "0.2.4"
+    version: "0.2.5"
     display_name: "Weather"
     starter: "what's the weather like"
     author: Ari core team
     homepage: https://github.com/ari-digital-assistant/ari-skills
     engine: ">=0.3"
     capabilities: [http, location, storage_kv]
-    languages: [en, it]
+    languages: [en, it, de]
     specificity: high
     matching:
       # Patterns are matched against POST-NORMALISED input: lowercased,

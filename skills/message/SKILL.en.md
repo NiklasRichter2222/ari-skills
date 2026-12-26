@@ -7,7 +7,7 @@ description: >
 metadata:
   ari:
     id: dev.heyari.message
-    version: "0.2.8"
+    version: "0.2.9"
     display_name: "Messages"
     starter: "send a message to mum"
     type: skill
@@ -15,7 +15,7 @@ metadata:
     homepage: https://github.com/ari-digital-assistant/ari-skills
     license: MIT
     engine: ">=0.3"
-    languages: [en, it]
+    languages: [en, it, de]
     capabilities: [send_message, contacts, http, reply]
     specificity: high
     matching:

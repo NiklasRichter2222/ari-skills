@@ -9,13 +9,13 @@ license: MIT
 metadata:
   ari:
     id: dev.heyari.music
-    version: "0.3.3"
+    version: "0.3.4"
     display_name: "Musica"
     starter: "metti su qualcosa di rilassante"
     author: Ari core team
     engine: ">=0.6"
     capabilities: [media_control, media_services, storage_kv, http, authorize]
-    languages: [en, it]
+    languages: [en, it, de]
     specificity: medium
     matching:
       # Pattern confrontati con l'input POST-NORMALIZZATO: minuscolo,

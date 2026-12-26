@@ -6,13 +6,13 @@ description: >
 metadata:
   ari:
     id: dev.heyari.assistant.claude
-    version: "0.6.1"
+    version: "0.6.2"
     display_name: "Claude"
     type: assistant
     author: Ari Project
     homepage: https://github.com/ari-digital-assistant/ari
     engine: ">=0.1"
-    languages: [en, it]
+    languages: [en, it, de]
     examples:
       - text: "ask claude why the sky is blue"
       - text: "ask claude what the capital of France is"

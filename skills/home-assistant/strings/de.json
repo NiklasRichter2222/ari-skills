@@ -1,0 +1,21 @@
+{
+  "not_configured": "Home Assistant ist noch nicht eingerichtet. Trag deine Server-URL und dein Zugriffstoken in den Skill-Einstellungen ein.",
+  "unreachable": "Ich konnte Home Assistant nicht erreichen.",
+  "unreachable_lan_hint": "Ich konnte Home Assistant nicht erreichen — bist du im Heimnetzwerk?",
+  "unauthorized": "Home Assistant hat das Zugriffstoken abgelehnt. Erstelle am besten ein neues in deinem Profil.",
+  "no_match": "Das konnte ich in Home Assistant nicht finden.",
+  "person_home": "{name} ist zu Hause.",
+  "person_away": "{name} ist weg.",
+  "person_at": "{name} ist bei {place}.",
+  "card.person.home": "Zu Hause",
+  "card.person.away": "Weg",
+  "card.done": "Erledigt",
+  "connected": "Mit Home Assistant verbunden.",
+  "signed_in": "Bei Home Assistant angemeldet.",
+  "sign_in_incomplete": "Die Anmeldung wurde nicht abgeschlossen. Bitte versuch es noch einmal.",
+  "sign_in_no_browser": "Ich konnte keinen Browser für die Anmeldung öffnen.",
+  "sign_in_unverified": "Die Anmeldung konnte nicht bestätigt werden. Bitte versuch es noch einmal.",
+  "sign_in_no_internet": "Dein Home Assistant konnte die Anmeldung nicht abschließen — vielleicht ist er aus dem Internet nicht erreichbar. Nutze stattdessen die Token-Authentifizierung.",
+  "needs_reauth": "Ich habe die Verbindung zu Home Assistant verloren — melde dich in den Einstellungen bitte neu an.",
+  "invalid_url": "Das sieht nicht nach einer Home-Assistant-Adresse aus. Prüf die Server-URL in den Einstellungen."
+}

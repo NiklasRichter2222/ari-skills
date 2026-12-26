@@ -5,14 +5,14 @@ license: MIT
 metadata:
   ari:
     id: dev.heyari.githubzen
-    version: "0.1.3"
+    version: "0.1.4"
     display_name: "GitHub Zen"
     starter: "dammi una perla di saggezza"
     author: Ari core team
     homepage: https://github.com/ari-digital-assistant/ari-skills
     engine: ">=0.1"
     capabilities: [http]
-    languages: [en, it]
+    languages: [en, it, de]
     specificity: high
     matching:
       patterns:

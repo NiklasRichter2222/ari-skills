@@ -8,7 +8,7 @@ description: >
 metadata:
   ari:
     id: dev.heyari.assistant.gemini
-    version: "0.6.1"
+    version: "0.6.2"
     display_name: "Gemini"
     type: assistant
     author: Ari Project
@@ -19,7 +19,7 @@ metadata:
     # in <Language>." hint to the system prompt for any non-English
     # locale we don't ship a translated `system_prompt` for, so adding a
     # language here costs nothing on the skill side.
-    languages: [en, it]
+    languages: [en, it, de]
     examples:
       - text: "ask gemini why the sky is blue"
       - text: "ask gemini what the capital of France is"

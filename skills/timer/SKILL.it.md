@@ -8,14 +8,14 @@ license: MIT
 metadata:
   ari:
     id: dev.heyari.timer
-    version: "0.2.6"
+    version: "0.2.7"
     display_name: "Timer"
     starter: "imposta un timer di 5 minuti"
     author: Ari core team
     homepage: https://github.com/ari-digital-assistant/ari-skills
     engine: ">=0.3"
     capabilities: [storage_kv, critical_alert]
-    languages: [en, it]
+    languages: [en, it, de]
     specificity: high
     matching:
       patterns:

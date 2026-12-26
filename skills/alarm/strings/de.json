@@ -1,0 +1,7 @@
+{
+  "set_confirm": "Wecker auf {time} gestellt.",
+  "card_title": "Wecker gestellt",
+  "show_hint": "Ich kann Wecker nicht direkt ändern, aber hier ist deine Uhr-App.",
+  "need_time": "Auf welche Uhrzeit soll ich den Wecker stellen?",
+  "unintelligible": "Entschuldigung, ich habe keine Uhrzeit für den Wecker verstanden."
+}
